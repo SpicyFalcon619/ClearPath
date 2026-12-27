@@ -3,7 +3,24 @@
 // This file manages user sessions (login status) and security.
 
 // Start the PHP session so we can store variables like $_SESSION['user_id']
+// The cookie is out of reach for scripts, and other websites' forms are sent without it
+session_set_cookie_params([
+    'path' => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
 session_start();
+
+// Every change in ClearPath is a POST. Refuse one that a page on another website sent (CSRF).
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_SERVER['HTTP_ORIGIN'])) {
+    $origin = parse_url($_SERVER['HTTP_ORIGIN']);
+    $sender = ($origin['host'] ?? '') . (isset($origin['port']) ? ':' . $origin['port'] : '');
+    if (strcasecmp($sender, $_SERVER['HTTP_HOST'] ?? '') !== 0) {
+        http_response_code(403);
+        exit('This request came from another website and was refused.');
+    }
+}
 
 // We almost always need the database when checking auth, so we include it here
 require_once __DIR__ . '/db.php';

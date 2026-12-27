@@ -54,7 +54,8 @@ uploads/    uploaded documents (never committed; scripts are blocked here)
 
 - Uploads are checked by their real file content, stored under random names with a fixed extension, and `uploads/.htaccess` refuses to run scripts.
 - Passwords use `password_hash` / `password_verify`; queries use prepared statements.
-- Known gaps for a production deployment: no CSRF tokens yet and no session-ID regeneration on login.
+- The session cookie is `HttpOnly` and `SameSite=Lax`, the session ID changes at login, and a POST sent by another website is refused.
+- Known gap for a production deployment: no limit on login attempts yet.
 
 ## Author
 

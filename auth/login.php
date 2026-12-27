@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Verify the typed password matches the hashed password in the database
         if ($user && password_verify($password, $user['password'])) {
             // Login successful! Save user info in session
+            // A new session ID, so one planted before the login is worth nothing
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
             

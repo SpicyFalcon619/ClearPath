@@ -25,7 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$full_name, $email, $hashed_password]);
             
             // Log the user in immediately
-            $_SESSION['user_id'] = $pdo->lastInsertId();
+            $user_id = $pdo->lastInsertId();
+            // A new session ID, so one planted before the login is worth nothing
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user_id;
             $_SESSION['role'] = 'student';
             
             // Redirect to the student dashboard

@@ -402,10 +402,10 @@ require_once __DIR__ . '/../includes/header.php';
                                 <?php foreach ($items as $item): ?>
                                     <?php
                                         $icon = 'circle-dot';
-                                        if ($item['kind'] === 'Fee / Money') $icon = 'banknote';
-                                        if ($item['kind'] === 'Book') $icon = 'book';
-                                        if ($item['kind'] === 'Equipment') $icon = 'wrench';
-                                        if ($item['kind'] === 'Document') $icon = 'file-text';
+                                        if ($item['kind'] === 'fee') $icon = 'banknote';
+                                        if ($item['kind'] === 'book') $icon = 'book';
+                                        if ($item['kind'] === 'equipment') $icon = 'wrench';
+                                        if ($item['kind'] === 'document') $icon = 'file-text';
                                         
                                         $bg_color = 'var(--surface-1)';
                                         $opacity = '1';

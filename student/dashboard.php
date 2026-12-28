@@ -6,6 +6,15 @@ require_role('student');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'send_message') {
     $ds_id = (int)$_POST['ds_id'];
     $message = trim($_POST['message_text'] ?? '');
+
+    // The conversation must belong to one of this student's own applications
+    $stmt = $pdo->prepare("SELECT 1 FROM department_status ds JOIN applications a ON ds.application_id = a.id WHERE ds.id = ? AND a.user_id = ?");
+    $stmt->execute([$ds_id, $_SESSION['user_id']]);
+    if (!$stmt->fetchColumn()) {
+        http_response_code(403);
+        die("This conversation is not yours.");
+    }
+
     if ($message) {
         $stmt = $pdo->prepare("INSERT INTO messages (department_status_id, sender_id, message) VALUES (?, ?, ?)");
         $stmt->execute([$ds_id, $_SESSION['user_id'], $message]);
@@ -57,7 +66,7 @@ if ($application) {
 $clearance_items = [];
 $outstanding_amount = 0;
 $stmt = $pdo->prepare("SELECT * FROM clearance_items WHERE application_id = ?");
-$stmt->execute([$application['id']]);
+$stmt->execute([$application['id'] ?? 0]);
 $all_items = $stmt->fetchAll();
 
 foreach ($all_items as $item) {
@@ -161,7 +170,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
                 <div>
                     <h3 style="margin-bottom: 0.25rem; font-weight: 600; color: var(--status-emergency);">You have <?php echo count(array_filter($all_items, fn($i) => $i['status'] === 'outstanding')); ?> pending item(s) to clear</h3>
-                    <p class="text-sm" style="color: color-mix(in srgb, var(--status-emergency) 70%, black);">Total amount due: <strong>$<?php echo number_format($outstanding_amount, 2); ?></strong>. Please visit the respective departments to clear your dues.</p>
+                    <p class="text-sm" style="color: color-mix(in srgb, var(--status-emergency) 70%, black);">Total amount due: <strong>BDT <?php echo number_format($outstanding_amount); ?></strong>. Please visit the respective departments to clear your dues.</p>
                 </div>
             </div>
         </div>

@@ -113,6 +113,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt = $pdo->prepare("UPDATE department_status SET status = 'pending' WHERE id = ?");
                         $stmt->execute([$app['ds_id']]);
                         $app['status'] = 'pending';
+                        // A finished clearance is open again, so its certificate locks until this is settled
+                        $stmt = $pdo->prepare("UPDATE applications SET overall_status = 'in_progress' WHERE id = ? AND overall_status = 'completed'");
+                        $stmt->execute([$app_id]);
                     }
                     
                     $stmt = $pdo->prepare("UPDATE department_status SET unread_student_updates = 1 WHERE id = ?");

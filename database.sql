@@ -74,6 +74,7 @@ CREATE TABLE `department_status` (
   `comments` text DEFAULT NULL,
   `reviewed_by` int(11) DEFAULT NULL,
   `reviewed_at` timestamp NULL DEFAULT NULL,
+  `unread_student_updates` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   FOREIGN KEY (`application_id`) REFERENCES `applications`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON DELETE CASCADE,
@@ -89,8 +90,11 @@ CREATE TABLE `clearance_items` (
   `department_id` int(11) NOT NULL,
   `application_id` int(11) DEFAULT NULL,
   `title` varchar(255) NOT NULL,
+  `kind` varchar(50) NOT NULL DEFAULT 'fee',
   `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `status` enum('outstanding','cleared') NOT NULL DEFAULT 'outstanding',
+  `due_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `status` enum('outstanding','cleared','waived') NOT NULL DEFAULT 'outstanding',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
@@ -110,6 +114,34 @@ CREATE TABLE `documents` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   FOREIGN KEY (`application_id`) REFERENCES `applications`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+-- Table structure for table `messages` (chat between a student and a department, per department decision)
+CREATE TABLE `messages` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `department_status_id` int(11) NOT NULL,
+  `sender_id` int(11) NOT NULL,
+  `message` text NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`department_status_id`) REFERENCES `department_status`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+-- Table structure for table `notifications` (the bell in the header)
+CREATE TABLE `notifications` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `message` text NOT NULL,
+  `link` varchar(255) DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

@@ -10,8 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ds_id = (int)($_POST['ds_id'] ?? 0);
     
     if ($ds_id) {
-        $stmt = $pdo->prepare("UPDATE department_status SET unread_student_updates = 0 WHERE id = ?");
-        $stmt->execute([$ds_id]);
+        $stmt = $pdo->prepare("UPDATE department_status ds JOIN applications a ON ds.application_id = a.id SET ds.unread_student_updates = 0 WHERE ds.id = ? AND a.user_id = ?");
+        $stmt->execute([$ds_id, $_SESSION['user_id']]);
         echo json_encode(['success' => true]);
     } else {
         echo json_encode(['success' => false, 'error' => 'Invalid ID']);
